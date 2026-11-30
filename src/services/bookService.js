@@ -1,11 +1,43 @@
-
 const { sql, pool, poolConnect } = require("../config/database");
 
-// GET: Lay danh sach sach
-const getAllBooks = async () => {
+// GET: Lay danh sach, tim kiem va loc sach
+const getAllBooks = async (filters = {}) => {
     await poolConnect;
 
-    const result = await pool.request().query(`
+    const request = pool.request();
+    const conditions = [];
+
+    if (filters.keyword) {
+        request.input(
+            "Keyword",
+            sql.NVarChar(250),
+            `%${filters.keyword}%`
+        );
+
+        conditions.push("b.Title LIKE @Keyword");
+    }
+
+    if (filters.author) {
+        request.input(
+            "Author",
+            sql.NVarChar(200),
+            `%${filters.author}%`
+        );
+
+        conditions.push("b.Author LIKE @Author");
+    }
+
+    if (filters.categoryId !== null &&
+        filters.categoryId !== undefined) {
+        request.input("CategoryID", sql.Int, filters.categoryId);
+        conditions.push("b.CategoryID = @CategoryID");
+    }
+
+    const whereClause = conditions.length > 0
+        ? `WHERE ${conditions.join(" AND ")}`
+        : "";
+
+    const result = await request.query(`
         SELECT
             b.BookID,
             b.Title,
@@ -23,11 +55,13 @@ const getAllBooks = async () => {
         FROM dbo.Books b
         LEFT JOIN dbo.Categories c
             ON b.CategoryID = c.CategoryID
+        ${whereClause}
         ORDER BY b.BookID DESC
     `);
 
     return result.recordset;
 };
+
 
 // GET: Lay chi tiet sach
 const getBookById = async (id) => {

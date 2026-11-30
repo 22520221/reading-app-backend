@@ -3,7 +3,45 @@ const bookService = require("../services/bookService");
 // GET /api/books
 const getAllBooks = async (req, res) => {
     try {
-        const books = await bookService.getAllBooks();
+        const { keyword, author, categoryId } = req.query;
+
+        // Kiem tra keyword
+        if (keyword !== undefined &&
+            (typeof keyword !== "string" || keyword.trim().length > 250)) {
+            return res.status(400).json({
+                success: false,
+                message: "Keyword khong hop le."
+            });
+        }
+
+        // Kiem tra author
+        if (author !== undefined &&
+            (typeof author !== "string" || author.trim().length > 200)) {
+            return res.status(400).json({
+                success: false,
+                message: "Author khong hop le."
+            });
+        }
+
+        // Kiem tra categoryId
+        let parsedCategoryID = null;
+
+        if (categoryId !== undefined && categoryId !== "") {
+            parsedCategoryID = Number(categoryId);
+
+            if (!Number.isInteger(parsedCategoryID) || parsedCategoryID <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "CategoryID phai la so nguyen duong."
+                });
+            }
+        }
+
+        const books = await bookService.getAllBooks({
+            keyword: keyword?.trim() || null,
+            author: author?.trim() || null,
+            categoryId: parsedCategoryID
+        });
 
         return res.status(200).json({
             success: true,
