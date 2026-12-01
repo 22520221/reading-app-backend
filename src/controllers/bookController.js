@@ -57,6 +57,44 @@ const getAllBooks = async (req, res) => {
     }
 };
 
+// GET /api/books/recent
+const getRecentBooks = async (req, res) => {
+    try {
+        const books = await bookService.getRecentBooks();
+
+        return res.status(200).json({
+            success: true,
+            data: books
+        });
+    } catch (error) {
+        console.error("Loi getRecentBooks:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Loi khi lay danh sach sach moi."
+        });
+    }
+};
+
+// GET /api/books/most-read
+const getMostReadBooks = async (req, res) => {
+    try {
+        const books = await bookService.getMostReadBooks();
+
+        return res.status(200).json({
+            success: true,
+            data: books
+        });
+    } catch (error) {
+        console.error("Loi getMostReadBooks:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Loi khi lay danh sach sach doc nhieu nhat."
+        });
+    }
+};
+
 // GET /api/books/:id
 const getBookById = async (req, res) => {
     try {
@@ -358,6 +396,8 @@ const deleteBook = async (req, res) => {
 
 module.exports = {
     getAllBooks,
+    getRecentBooks,
+    getMostReadBooks,
     getBookById,
     createBook,
     updateBook,

@@ -62,6 +62,70 @@ const getAllBooks = async (filters = {}) => {
     return result.recordset;
 };
 
+// GET: Lay sach moi trong 30 ngay gan nhat
+const getRecentBooks = async () => {
+    await poolConnect;
+
+    const result = await pool.request().query(`
+        SELECT
+            b.BookID,
+            b.Title,
+            b.Author,
+            b.Description,
+            b.CategoryID,
+            c.CategoryName,
+            b.Language,
+            b.EpubStoragePath,
+            b.EpubOriginalName,
+            b.EpubSizeBytes,
+            b.CoverImagePath,
+            b.CreatedAt,
+            b.UpdatedAt
+        FROM dbo.Books b
+        LEFT JOIN dbo.Categories c
+            ON b.CategoryID = c.CategoryID
+        WHERE b.CreatedAt >= DATEADD(DAY, -30, SYSDATETIME())
+        ORDER BY b.CreatedAt DESC
+    `);
+
+    return result.recordset;
+};
+
+// GET: Lay danh sach sach duoc doc nhieu nhat
+const getMostReadBooks = async () => {
+    await poolConnect;
+
+    const result = await pool.request().query(`
+        SELECT
+            b.BookID,
+            b.Title,
+            b.Author,
+            b.Description,
+            b.CategoryID,
+            c.CategoryName,
+            b.Language,
+            b.EpubStoragePath,
+            b.EpubOriginalName,
+            b.EpubSizeBytes,
+            b.CoverImagePath,
+            b.CreatedAt,
+            b.UpdatedAt,
+            rh.ReaderCount
+        FROM dbo.Books b
+        LEFT JOIN dbo.Categories c
+            ON b.CategoryID = c.CategoryID
+        INNER JOIN (
+            SELECT
+                BookID,
+                COUNT(DISTINCT UserID) AS ReaderCount
+            FROM dbo.ReadingHistory
+            GROUP BY BookID
+        ) rh ON b.BookID = rh.BookID
+        ORDER BY rh.ReaderCount DESC, b.BookID DESC
+    `);
+
+    return result.recordset;
+};
 
 // GET: Lay chi tiet sach
 const getBookById = async (id) => {
@@ -174,6 +238,8 @@ const deleteBook = async (id) => {
 
 module.exports = {
     getAllBooks,
+    getRecentBooks,
+    getMostReadBooks,
     getBookById,
     createBook,
     updateBook,

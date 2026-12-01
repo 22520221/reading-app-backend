@@ -4,6 +4,8 @@ const router = express.Router();
 const {
     getAllBooks,
     getBookById,
+    getRecentBooks,
+    getMostReadBooks,
     createBook,
     updateBook,
     deleteBook
@@ -20,6 +22,22 @@ router.get(
     authenticateToken,
     authorizeRoles("admin", "user"),
     getAllBooks
+);
+
+// ADMIN va USER: xem sach moi trong 30 ngay
+router.get(
+    "/recent",
+    authenticateToken,
+    authorizeRoles("admin", "user"),
+    getRecentBooks
+);
+
+// ADMIN va USER: xem sach duoc doc nhieu nhat
+router.get(
+    "/most-read",
+    authenticateToken,
+    authorizeRoles("admin", "user"),
+    getMostReadBooks
 );
 
 // ADMIN va USER: xem chi tiet sach
