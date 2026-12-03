@@ -16,6 +16,13 @@ const {
     authorizeRoles
 } = require("../middlewares/authMiddleware");
 
+const {
+    uploadEpubFile
+} = require("../controllers/epubUploadController");
+
+const {
+    uploadEpub
+} = require("../middlewares/epubUploadMiddleware");
 // ADMIN va USER: xem danh sach sach
 router.get(
     "/",
@@ -70,6 +77,14 @@ router.delete(
     authenticateToken,
     authorizeRoles("admin"),
     deleteBook
+);
+// CHI ADMIN: upload hoac thay the EPUB
+router.post(
+    "/:id/epub",
+    authenticateToken,
+    authorizeRoles("admin"),
+    uploadEpub,
+    uploadEpubFile
 );
 
 module.exports = router;

@@ -65,7 +65,54 @@ const getChapterContent = async (req, res) => {
     }
 };
 
+// Tai file EPUB tu Local Storage
+const downloadEpub = async (req, res) => {
+    try {
+        const bookId = Number(req.params.id);
+
+        if (!Number.isInteger(bookId) || bookId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "BookID khong hop le"
+            });
+        }
+
+        const { book, buffer } =
+            await epubService.downloadEpub(bookId);
+
+        const fileName = `book_${book.BookID}.epub`;
+
+        res.setHeader(
+            "Content-Type",
+            "application/epub+zip"
+        );
+
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${fileName}"`
+        );
+
+        res.setHeader(
+            "Content-Length",
+            buffer.length
+        );
+
+        return res.status(200).send(buffer);
+
+    } catch (error) {
+        console.error("Loi tai file EPUB:", error);
+
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.statusCode
+                ? error.message
+                : "Loi server"
+        });
+    }
+};
+
 module.exports = {
     getBookChapters,
-    getChapterContent
+    getChapterContent,
+    downloadEpub
 };

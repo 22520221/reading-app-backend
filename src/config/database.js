@@ -7,12 +7,11 @@ const config = {
     password: process.env.DB_PASSWORD,
     server: process.env.DB_SERVER || "localhost",
     database: process.env.DB_NAME || "ReadingAppDB",
+    port: parseInt(process.env.DB_PORT, 10) || 1433,
 
     options: {
-        instanceName: process.env.DB_INSTANCE || "SQLEXPRESS",
-        encrypt: process.env.DB_ENCRYPT === "true",
-        trustServerCertificate:
-            process.env.DB_TRUST_SERVER_CERTIFICATE === "true"
+        encrypt: false,
+        trustServerCertificate: true
     },
 
     pool: {
@@ -27,11 +26,13 @@ const config = {
 
 const pool = new sql.ConnectionPool(config);
 
-const poolConnect = pool.connect();
-
-poolConnect.catch((error) => {
-    console.error("Loi ket noi MSSQL:", error.message);
-});
+const poolConnect = pool.connect()
+    .then(() => {
+        console.log("Ket noi MSSQL thanh cong!");
+    })
+    .catch((error) => {
+        console.error("Loi ket noi MSSQL:", error.message);
+    });
 
 module.exports = {
     sql,

@@ -16,4 +16,10 @@ router.get(
     epubController.getChapterContent
 );
 
+// Tai file EPUB
+router.get(
+    "/:id/download",
+    epubController.downloadEpub
+);
+
 module.exports = router;

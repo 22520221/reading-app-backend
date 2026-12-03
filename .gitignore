@@ -1,7 +1,27 @@
-
+# Depend
+encies
 node_modules/
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Logs
 npm-debug.log*
+*.log
+
+# Operating system
 .DS_Store
+
+# EPUB storage
+/uploads/
+/upload-temp/
+/uploads_backup*/
+
+# Backup files
+*.bak
+*.bak.*
+*.save
+*.save.*
+*.backup

@@ -1,6 +1,6 @@
 
 const { pool, poolConnect, sql } = require("../config/database");
-const supabase = require("../config/supabase");
+const fs = require("fs/promises");
 
 const AdmZip = require("adm-zip");
 const { XMLParser } = require("fast-xml-parser");
@@ -13,11 +13,10 @@ const parser = new XMLParser({
     attributeNamePrefix: "@_"
 });
 
-// 1. Tải file EPUB từ Supabase Storage
+// 1. Doc file EPUB tu o dia VPS
 const downloadEpub = async (bookId) => {
     await poolConnect;
 
-    // Lấy thông tin sách từ SQL Server
     const result = await pool.request()
         .input("BookID", sql.Int, bookId)
         .query(`
@@ -44,25 +43,50 @@ const downloadEpub = async (bookId) => {
         throw error;
     }
 
-    // Tải EPUB từ bucket books
-    const { data, error } = await supabase.storage
-        .from("books")
-        .download(book.EpubStoragePath);
+    const relativePath = book.EpubStoragePath.replace(/\\/g, "/");
 
-    if (error) {
-        console.error("Loi tai EPUB:", error.message);
-
-        const downloadError = new Error(
-            "Khong the tai file EPUB tu Supabase"
-        );
-
-        downloadError.statusCode = 502;
-        throw downloadError;
+    if (!relativePath.startsWith("uploads/")) {
+        const error = new Error("Duong dan EPUB khong hop le");
+        error.statusCode = 400;
+        throw error;
     }
 
-    // Chuyển Blob thành Buffer
-    const arrayBuffer = await data.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const uploadRoot = path.resolve(__dirname, "../../uploads");
+
+    const filePath = path.resolve(
+        __dirname,
+        "../../",
+        relativePath
+    );
+
+    if (!filePath.startsWith(uploadRoot + path.sep)) {
+        const error = new Error("Duong dan EPUB khong an toan");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    let buffer;
+
+    try {
+        buffer = await fs.readFile(filePath);
+    } catch (readError) {
+        if (readError.code === "ENOENT") {
+            const error = new Error(
+                "Khong tim thay file EPUB tren VPS"
+            );
+
+            error.statusCode = 404;
+            throw error;
+        }
+
+        throw readError;
+    }
+
+    if (!buffer.length) {
+        const error = new Error("File EPUB rong");
+        error.statusCode = 500;
+        throw error;
+    }
 
     return {
         book,
