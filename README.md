@@ -2,6 +2,81 @@
 
 Backend cho ứng dụng đọc sách điện tử của nhóm 12, cung cấp REST API cho Android và Web Admin. Hướng dẫn này cho phép dựng môi trường demo độc lập, không cần VPS hoặc Supabase của nhóm.
 
+### Triển khai tự động trên VPS
+
+Dự án cung cấp script `deploy.sh` giúp tự động hóa quá trình
+cài đặt và triển khai hệ thống Reading App trên VPS Ubuntu.
+
+#### Bước 1. Kết nối VPS thông qua SSH
+
+```bash
+ssh root@<VPS_IP>
+```
+
+#### Bước 2. Tải script triển khai từ GitHub
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/22520221/reading-app-backend/main/deploy.sh -o ~/deploy.sh
+```
+
+#### Bước 3. Chạy script triển khai
+
+```bash
+sudo bash ~/deploy.sh
+```
+
+Thực hiện theo các yêu cầu cấu hình xuất hiện trong quá trình
+chạy script và chờ quá trình triển khai hoàn tất.
+
+Script hỗ trợ tự động hóa các công việc:
+
+- Cài đặt các công cụ và môi trường cần thiết.
+- Tải source code từ GitHub.
+- Cài đặt Node.js, Docker, PM2 và Nginx.
+- Khởi tạo SQL Server bằng Docker.
+- Khởi tạo Database, bảng và dữ liệu mẫu.
+- Cài đặt dependencies của Backend.
+- Khởi động Backend bằng PM2.
+- Build Web Admin.
+- Cấu hình Nginx Reverse Proxy.
+
+#### Bước 4. Kiểm tra sau khi triển khai
+
+```bash
+pm2 list
+docker ps
+systemctl status nginx --no-pager
+```
+
+Kiểm tra Backend API:
+
+```bash
+curl http://localhost:3000/api/health
+curl http://localhost:3000/api/health/db
+```
+
+#### Đường dẫn triển khai mặc định
+
+| Thành phần | Đường dẫn |
+|---|---|
+| Dự án | `/var/www/mobile-app-project` |
+| Backend | `/var/www/mobile-app-project/backend` |
+| Web Admin | `/var/www/mobile-app-project/admin-web` |
+| File EPUB | `/var/www/mobile-app-project/backend/uploads` |
+| Web Admin build | `/var/www/mobile-app-project/admin-web/dist` |
+
+#### Truy cập hệ thống
+
+- Web Admin: `http://<VPS_IP>/`
+- Backend API: `http://<VPS_IP>/api`
+- Health Check: `http://<VPS_IP>/api/health`
+- Database Health Check: `http://<VPS_IP>/api/health/db`
+
+> Lưu ý: Script được sử dụng để triển khai trên VPS mới.
+> Không chạy lại tùy tiện trên VPS đang hoạt động vì có thể
+> ảnh hưởng đến cấu hình và dịch vụ hiện tại.
+> Nên kiểm tra nội dung script trước khi chạy với quyền root.
+
 ## 1. Công nghệ và chức năng
 
 - Node.js, Express.js, Microsoft SQL Server.
